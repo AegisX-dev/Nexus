@@ -1,0 +1,19 @@
+[
+  {
+    "id": "example-mongodb-id",
+    "name": "my-mongodb-connection",
+    "type": "mongodb",
+    "credentials": {
+      "connectionString": "mongodb+srv://username:password@cluster.mongodb.net/?appName=myapp"
+    }
+  },
+  {
+    "id": "example-supabase-id",
+    "name": "my-supabase-connection",
+    "type": "supabase",
+    "credentials": {
+      "apiUrl": "https://your-project.supabase.co",
+      "anonKey": "your-anon-key-here"
+    }
+  }
+]

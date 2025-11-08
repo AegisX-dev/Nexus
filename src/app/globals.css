@@ -1,26 +1,25 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-dark-900: #121212;
+  --color-dark-800: #1E1E1E;
+  --color-dark-700: #2A2A2A;
+  --color-accent-500: #00F0A0;
+  --color-accent-600: #00D080;
+  --color-light-100: #E0E0E0;
+  --color-light-200: #B0B0B0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    @apply antialiased bg-dark-900 text-light-100;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  
+  a {
+    @apply hover:text-accent-500 transition-colors;
+  }
+  
+  button {
+    @apply hover:opacity-90 transition-opacity;
+  }
 }

@@ -1,36 +1,166 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexus: The Local-First Database Dashboard
 
-## Getting Started
+[Logo or Banner Image]
 
-First, run the development server:
+**Nexus** is a local-first, open-source dashboard for developers who juggle multiple projects. Stop logging into five different web UIs—manage all your MongoDB and Supabase databases from one simple, secure, locally-running application.
+
+![Nexus App Screenshot](https://link-to-screenshot.png)
+
+---
+
+## Why Nexus?
+
+As a developer, I constantly switch between projects. My "AI App" (`PromptCraft`) uses MongoDB, while my "AI Partner" (`VibeScribe`) uses Supabase. I built Nexus because I was tired of the fragmented workflow of logging into multiple, slow web UIs just to check data.
+
+Nexus solves this by being:
+
+- **Local-First & Secure:** The app runs entirely on your machine. All your credentials are stored in a local-only `connections.json` file. Nothing ever leaves your computer.
+- **A Unified Hub:** Connect to MongoDB Atlas and Supabase (PostgreSQL) instances and view all your data from a single, clean interface.
+- **Simple & Focused (MVP):** The MVP is strictly **read-only**. It's built for quick data inspection, not complex database management.
+- **Open-Source & Extensible:** The architecture is designed to be easily extended. Adding support for PlanetScale, Firebase, or local SQLite is the next logical step.
+
+## Tech Stack
+
+Nexus is built as two separate local applications that work together:
+
+1.  **Frontend (UI):** Next.js (App Router) + TypeScript + **Tailwind CSS v4**
+2.  **Local Proxy (Backend):** Node.js + Express.js + TypeScript
+
+The Next.js app renders the UI. It sends API requests to the local Express.js proxy, which is the only part of the system that holds credentials and communicates with your external databases.
+
+[Link to Architecture Diagram in /docs]
+
+## Getting Started / Local Setup
+
+### Prerequisites
+
+- Node.js (v18.x or later)
+- `npm` or `yarn`
+
+### Installation & Running
+
+You will need to run two separate processes in two separate terminals.
+
+**1. Run the Local Proxy Server (The "Brain")**
 
 ```bash
+# Clone the repository
+git clone [https://github.com/](https://github.com/)[YOUR_GITHUB_USERNAME]/nexus.git
+cd nexus/proxy
+
+# Install dependencies
+npm install
+
+# Run the proxy server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Server is now running on http://localhost:4001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**2. Run the Frontend UI**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# In a new terminal, navigate to the frontend directory
+cd nexus/frontend
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Install dependencies
+npm install
 
-## Learn More
+# Run the frontend app
+npm run dev
+# App is now running on http://localhost:3000
+# Open http://localhost:3000 in your browser to use the application.
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Usage
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**1. Add a Connection:**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Click "Add New Connection" from the sidebar.
 
-## Deploy on Vercel
+- Give your connection a friendly name (e.g., "VibeScribe Prod").
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Select the type (MongoDB or Supabase) and enter your credentials.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Click "Save." The proxy will validate and store the connection in `proxy/connections.json`.
+
+**2. Browse Data:**
+
+- Click on your saved connection in the sidebar.
+
+- The main panel will show a list of your tables/collections.
+
+- Click on any table/collection to view its data.
+
+## Key Architectural Decisions
+
+### Supabase Schema Introspection
+
+A key challenge was discovering a user's Supabase tables. A typical approach of querying `information_schema.tables` fails, as this is not exposed through the public Supabase Data API.
+
+The correct, robust solution implemented in Nexus is to use the PostgREST OpenAPI introspection endpoint. The proxy server fetches the `/rest/v1/` endpoint, parses the returned OpenAPI specification, and extracts the table names from the `definitions` object. This provides an accurate list of all available tables without requiring elevated database permissions.
+
+## Troubleshooting / Quick Recovery
+
+**Port 4001 Conflict:** If the proxy server fails to start with an EADDRINUSE error, another process is using port 4001.
+
+On Windows:
+
+```bash
+netstat -ano | findstr :4001
+taskkill /PID <PID_NUMBER> /F
+```
+
+On macOS/Linux:
+
+```bash
+lsof -i :4001
+kill -9 <PID>
+```
+
+Tailwind Changes Not Applying: As this project uses Tailwind v4, you may need to clear the Next.js cache for config changes to apply.
+
+```bash
+rm -rf .next
+netstat -ano | findstr :4001
+taskkill /PID <PID_NUMBER> /F
+```
+
+On macOS/Linux:
+
+```bash
+lsof -i :4001
+kill -9 <PID>
+```
+
+Tailwind Changes Not Applying: As this project uses Tailwind v4, you may need to clear the Next.js cache for config changes to apply.
+
+```bash
+rm -rf .next
+
+lsof -i :4001
+kill -9 <PID>
+```
+
+Tailwind Changes Not Applying: As this project uses Tailwind v4, you may need to clear the Next.js cache for config changes to apply.
+
+```bash
+rm -rf .next
+```
+
+- Delete the .next folder in the /frontend directory and restart the dev server.
+
+## How to Contribute
+
+This is an open-source project, and contributions are welcome!
+
+The main priority (Post-MVP) is adding CUD (Create, Update, Delete) operations and support for more databases (like PlanetScale or SQLite).
+
+1. Fork the repository.
+
+2. Create a new branch (`git checkout -b feature/add-planetscale`).
+
+3. Make your changes.
+
+4. Submit a Pull Request with a clear description of your changes.
+
+Made by Dev Sharma.
