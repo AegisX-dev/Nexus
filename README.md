@@ -1,10 +1,10 @@
 # Nexus: The Local-First Database Dashboard
 
-[Logo or Banner Image]
+![Nexus Demo](./assets/hero-demo.gif)
 
 **Nexus** is a local-first, open-source dashboard for developers who juggle multiple projects. Stop logging into five different web UIs—manage all your MongoDB and Supabase databases from one simple, secure, locally-running application.
 
-![Nexus App Screenshot](https://link-to-screenshot.png)
+> 📖 **[Read the full case study: Why I Built a Local-First Database Dashboard (and Why You Should Too)](https://ai-orchestrator.hashnode.dev/why-i-built-a-local-first-database-dashboard-and-why-you-should-too)**
 
 ---
 
